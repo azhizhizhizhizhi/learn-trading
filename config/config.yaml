@@ -1,0 +1,128 @@
+# 量化交易系统配置文件
+
+# 系统设置
+system:
+  name: "A股量化交易系统"
+  version: "1.0.0"
+  debug: true
+  log_level: "DEBUG"  # DEBUG, INFO, WARNING, ERROR
+
+# 数据源配置
+data:
+  # 主要数据源: akshare, tushare, baostock
+  primary_source: "akshare"
+  
+  # Tushare配置（需要注册获取token）
+  tushare:
+    token: ""  # 在 secrets.yaml 中配置
+  
+  # 数据存储
+  storage:
+    type: "sqlite"  # sqlite, mysql
+    sqlite_path: "data/trading.db"
+    mysql:
+      host: "localhost"
+      port: 3306
+      database: "trading"
+      user: ""
+      password: ""
+
+# 交易标的池
+universe:
+  # 股票池配置
+  stocks:
+    # 沪深300成分股
+    - index: "hs300"
+    # 或者指定具体股票
+    # symbols: ["000001.SZ", "600000.SH"]
+  
+  # 过滤规则
+  filters:
+    min_price: 2.0  # 最低股价
+    max_price: 500.0  # 最高股价
+    min_volume: 1000000  # 最小成交量
+    exclude_st: true  # 排除ST股票
+    exclude_new: 30  # 排除上市30天内的新股
+
+# 交易策略配置
+strategy:
+  # 默认策略
+  default: "double_ma"
+  
+  # 策略参数
+  double_ma:
+    fast_period: 5
+    slow_period: 20
+    position_size: 0.1  # 每次开仓比例
+  
+  macd:
+    fast_period: 12
+    slow_period: 26
+    signal_period: 9
+    position_size: 0.1
+  
+  rsi:
+    period: 14
+    oversold: 30
+    overbought: 70
+    position_size: 0.1
+
+# 回测配置
+backtest:
+  start_date: "2023-01-01"
+  end_date: "2024-01-01"
+  initial_capital: 1000000  # 初始资金100万
+  commission: 0.0003  # 佣金率万分之三
+  slippage: 0.0001  # 滑点万分之一
+  stamp_duty: 0.001  # 印花税千分之一（仅卖出）
+
+# 风控配置
+risk:
+  # 仓位控制
+  max_position: 0.8  # 最大总仓位80%
+  max_single_position: 0.2  # 单只股票最大仓位20%
+  max_holdings: 10  # 最大持仓数量
+  
+  # 止损止盈
+  stop_loss: 0.08  # 止损8%
+  take_profit: 0.15  # 止盈15%
+  trailing_stop: 0.05  # 移动止损5%
+  
+  # 回撤控制
+  max_drawdown: 0.15  # 最大回撤15%
+
+# 实盘交易配置
+trading:
+  # 交易模式: simulation, live
+  mode: "simulation"
+  
+  # 券商接口
+  broker:
+    type: "mini_qmt"  # mini_qmt, juejin, etrade
+    account: ""
+    password: ""
+  
+  # 交易时间
+  trading_hours:
+    morning_start: "09:30"
+    morning_end: "11:30"
+    afternoon_start: "13:00"
+    afternoon_end: "15:00"
+
+# 监控配置
+monitor:
+  # 数据更新频率（秒）
+  update_interval: 60
+  
+  # 告警配置
+  alert:
+    enabled: true
+    email: ""
+    wechat: ""  # 企业微信webhook
+
+# 日志配置
+logging:
+  path: "logs"
+  max_size: 10  # MB
+  backup_count: 5
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level} | {message}"
